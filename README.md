@@ -7,3 +7,10 @@ Engine • revision 1881800949 (4 months ago) • 2025-05-19 10:54:07 -0700
 Tools • Dart 3.8.0 • DevTools 2.45.1
 flutter run
 flutter build windows --release
+Command	Purpose
+flutter run -d windows	Run Windows desktop app
+flutter run -d chrome	Run web app
+flutter run	Select available device
+flutter build windows --release	Build release application
+flutter clean	Clean build files
+flutter doctor -v	Check development environment
