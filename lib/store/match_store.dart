@@ -54,9 +54,10 @@ class MatchStore with ChangeNotifier {
   bool isMatchRunning = false;
   bool isRaidRunning = false;
 
-  // flags to ensure sounds play only once per match lifecycle
-  // bool _halfTimePlayed = false;
   bool _startSoundPlayed = false;
+  bool _twoMinuteSoundPlayed = false;
+  bool _oneMinuteSoundPlayed = false;
+  final AudioPlayer _matchCuePlayer = AudioPlayer();
 
   // Duration matchRemaining = const Duration(minutes: configStore.matchMinutes);
   // Duration raidRemaining = const Duration(seconds: 30);
@@ -98,6 +99,48 @@ class MatchStore with ChangeNotifier {
   //   await _timerBeepPlayer.play(AssetSource('sounds/matchstart.mp3'));
   // }
 
+  Future<void> _playMatchCue(String fileName) async {
+    await _matchCuePlayer.stop();
+    await _matchCuePlayer.play(AssetSource('sounds/$fileName'));
+  }
+
+  void _startMatchCountdown() {
+    if (_matchTimer != null || matchRemaining.inSeconds <= 0) return;
+
+    isMatchRunning = true;
+    if (!_startSoundPlayed) {
+      _startSoundPlayed = true;
+      unawaited(_playMatchCue('matchstart.mp3'));
+    }
+
+    _matchTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (matchRemaining.inSeconds <= 0) {
+        timer.cancel();
+        _matchTimer = null;
+        isMatchRunning = false;
+        notifyListeners();
+        return;
+      }
+
+      matchRemaining -= const Duration(seconds: 1);
+      final remainingSeconds = matchRemaining.inSeconds;
+      if (remainingSeconds == 2 * 60 && !_twoMinuteSoundPlayed) {
+        _twoMinuteSoundPlayed = true;
+        unawaited(_playMatchCue('2min.mp3'));
+      } else if (remainingSeconds == 60 && !_oneMinuteSoundPlayed) {
+        _oneMinuteSoundPlayed = true;
+        unawaited(_playMatchCue('1min.mp3'));
+      }
+
+      if (remainingSeconds == 0) {
+        timer.cancel();
+        _matchTimer = null;
+        isMatchRunning = false;
+      }
+      notifyListeners();
+    });
+  }
+
   void swapSides() {
     final tempScore = teamAScore;
     teamAScore = teamBScore;
@@ -131,68 +174,21 @@ class MatchStore with ChangeNotifier {
     notifyListeners();
   }
 
-  // Updated `startMatch` with sound logic and duration parameter
   void startMatch(int matchMinutes) {
     if (_matchTimer != null) return;
-    isMatchRunning = true;
     matchDuration = Duration(minutes: matchMinutes);
     matchRemaining = matchDuration;
-    // new match: reset flags and play start sound
-    // _halfTimePlayed = false;
-    // _startSoundPlayed = true;
-    // _playStartTimerSound();
-
-    _matchTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (matchRemaining.inSeconds <= 0) {
-        // ensure final state
-        // _timeOverSound();
-        // _matchTimer?.cancel();
-        // _matchTimer = null;
-        // isMatchRunning = false;
-        // matchRemaining = Duration.zero;
-        // notifyListeners();
-      } else {
-        matchRemaining = matchRemaining - const Duration(seconds: 1);
-
-        // play halftime once when remaining equals half the original duration
-        // final halfSeconds = matchDuration.inSeconds ~/ 2;
-        // if (!_halfTimePlayed &&
-        //     matchRemaining.inSeconds == halfSeconds &&
-        //     matchRemaining.inSeconds % 60 == 0) {
-        //   _halfTimePlayed = true;
-        //   _playHalfTimerSound();
-        // }
-
-        // Sound logic for Match Timer (beeps)
-        // if (matchRemaining.inMinutes == 5 &&
-        //     matchRemaining.inSeconds % 60 == 0) {
-        //   _playTimerBeep(); // Last 5 minutes, 1 beep every minute
-        // }
-        // if (matchRemaining.inMinutes == 2 &&
-        //     matchRemaining.inSeconds % 30 == 0) {
-        //   _playTimerBeep(); // Last 2 minutes, 1 beep every 30 seconds
-        // }
-        // if (matchRemaining.inMinutes == 0 &&
-        //     matchRemaining.inSeconds % 10 == 0) {
-        //   _playTimerBeep(); // Last 1 minute, 1 beep every 10 seconds
-        // }
-
-        // if time reaches 00:00 after decrement, play time-over and stop
-        if (matchRemaining.inMinutes == 0 && matchRemaining.inSeconds == 0) {
-          // _timeOverSound();
-          // _matchTimer?.cancel();
-          // _matchTimer = null;
-          // isMatchRunning = false;
-        }
-
-        notifyListeners();
-      }
-    });
+    _startSoundPlayed = false;
+    _twoMinuteSoundPlayed = false;
+    _oneMinuteSoundPlayed = false;
+    _startMatchCountdown();
+    notifyListeners();
   }
 
   void pauseAndPlay() {
     if (isMatchRunning) {
       _matchTimer?.cancel();
+      _matchTimer = null;
       isMatchRunning = false;
       // stop any timer-related beep audio when pausing
       try {
@@ -200,87 +196,36 @@ class MatchStore with ChangeNotifier {
       } catch (_) {}
       notifyListeners();
     } else {
-      // If starting from full remaining time, treat as first start and play start sound
-      if (!_startSoundPlayed && matchRemaining == matchDuration) {
-        // _startSoundPlayed = true;
-        // _halfTimePlayed = false;
-        // _playStartTimerSound();
-      }
-
-      _matchTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-        if (matchRemaining.inSeconds <= 0) {
-          // _timeOverSound();
-          // _matchTimer?.cancel();
-          // _matchTimer = null;
-          // isMatchRunning = false;
-          // matchRemaining = Duration.zero;
-          // notifyListeners();
-        } else {
-          matchRemaining = matchRemaining - const Duration(seconds: 1);
-
-          // play halftime once when remaining equals half the original duration
-          // final halfSeconds = matchDuration.inSeconds ~/ 2;
-          // if (!_halfTimePlayed &&
-          //     matchRemaining.inSeconds == halfSeconds &&
-          //     matchRemaining.inSeconds % 60 == 0) {
-          //   _halfTimePlayed = true;
-          //   _playHalfTimerSound();
-          // }
-
-          // Sound logic for Match Timer (beeps)
-          // if (matchRemaining.inMinutes == 5 &&
-          //     matchRemaining.inSeconds % 60 == 0) {
-          //   _playTimerBeep(); // Last 5 minutes, 1 beep every minute
-          // }
-          // if (matchRemaining.inMinutes == 2 &&
-          //     matchRemaining.inSeconds % 30 == 0) {
-          //   _playTimerBeep(); // Last 2 minutes, 1 beep every 30 seconds
-          // }
-          // if (matchRemaining.inMinutes == 0 &&
-          //     matchRemaining.inSeconds % 10 == 0) {
-          //   _playTimerBeep(); // Last 1 minute, 1 beep every 10 seconds
-          // }
-
-          // if time reaches 00:00 after decrement, play time-over and stop
-          if (matchRemaining.inMinutes == 0 && matchRemaining.inSeconds == 0) {
-            // _timeOverSound();
-            // _matchTimer?.cancel();
-            // _matchTimer = null;
-            // isMatchRunning = false;
-          }
-
-          notifyListeners();
-        }
-      });
-      isMatchRunning = true;
+      _startMatchCountdown();
+      notifyListeners();
     }
   }
 
   void stopMatch() {
-    if (_matchTimer != null) {
-      _matchTimer?.cancel();
-      _matchTimer = null;
-      isMatchRunning = false;
-      // stop any timer-related beep audio when stopping
-      try {
-        _timerBeepPlayer.stop();
-      } catch (_) {}
-    } else {
-      startMatch(matchDuration.inMinutes);
-    }
+    _matchTimer?.cancel();
+    _matchTimer = null;
+    isMatchRunning = false;
     notifyListeners();
   }
 
+// void resetMatch() {
+//     stopMatch();
+//     matchRemaining = matchDuration;
+//     _startSoundPlayed = false;
+//     _twoMinuteSoundPlayed = false;
+//     _oneMinuteSoundPlayed = false;
+//     unawaited(_matchCuePlayer.stop());
+//     unawaited(_timerBeepPlayer.stop());
+//     notifyListeners();
+//   }
   void resetMatch() {
     stopMatch();
-    // isMatchRunning = false;
     matchRemaining = matchDuration;
-    // _halfTimePlayed = false;
-    // _startSoundPlayed = false;
-    // ensure beep player is stopped on reset
-    try {
-      _timerBeepPlayer.stop();
-    } catch (_) {}
+    _startSoundPlayed = false;
+    _twoMinuteSoundPlayed = false;
+    _oneMinuteSoundPlayed = false;
+    unawaited(_matchCuePlayer.stop());
+    unawaited(_timerBeepPlayer.stop());
     notifyListeners();
   }
 
@@ -455,6 +400,15 @@ class MatchStore with ChangeNotifier {
     resetAll();
   }
 
+  @override
+  void dispose() {
+    _matchTimer?.cancel();
+    _raidTimer?.cancel();
+    unawaited(_matchCuePlayer.dispose());
+    unawaited(_timerBeepPlayer.dispose());
+    super.dispose();
+  }
+
   void resetAll() {
     stopMatch();
     stopRaid();
@@ -464,6 +418,10 @@ class MatchStore with ChangeNotifier {
     teamBFouls = 0;
     matchRemaining = matchDuration;
     raidRemaining = raidDuration;
+    _startSoundPlayed = false;
+    _twoMinuteSoundPlayed = false;
+    _oneMinuteSoundPlayed = false;
+    unawaited(_matchCuePlayer.stop());
     notifyListeners();
   }
 }

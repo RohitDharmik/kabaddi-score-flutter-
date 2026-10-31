@@ -165,37 +165,62 @@ Widget playerStatusRow(List<bool> playerStatuses, Function(int) onPlayerTap) {
     mainAxisAlignment: MainAxisAlignment.center,
     crossAxisAlignment: CrossAxisAlignment.center,
     children: List.generate(7, (index) {
+      final statusColor = playerStatuses[index]
+          ? const Color(0xFF00FF00)
+          : const Color(0xFFFF0000);
+
       return GestureDetector(
         onTap: () => onPlayerTap(index),
         child: Container(
           margin: const EdgeInsets.only(bottom: 20),
           padding: const EdgeInsets.symmetric(horizontal: 5),
-          child: ZoAnimatedGradientBorder(
-            borderRadius: 40, borderThickness: 1,
-            animationDuration: const Duration(seconds: 3),
-            glowOpacity: 1.0,
-            animationCurve: Curves.easeInOut,
-            // duration: const Duration(seconds: 30),
-            gradientColor: playerStatuses[index]
-                ? [
-                    const Color(0xFF00FF00),
-                    const Color(0xFF05F005),
-                    const Color.fromARGB(224, 119, 240, 49),
-                    const Color(0xE21EF91E),
-                  ]
-                : [
-                    const Color(0xFFFF0000),
-                    const Color(0xFFFF0505),
-                    const Color(0xFFE13131),
-                    const Color(0xFFE21E1E),
-                  ],
-
-            child: Icon(
-              Icons.person_outline_sharp,
-              color: playerStatuses[index]
-                  ? const Color(0xFF00FF00)
-                  : const Color(0xFFFF0000),
-              size: 50,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: statusColor.withValues(alpha: 0.95),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: statusColor.withValues(alpha: 0.5),
+                  blurRadius: 20,
+                  spreadRadius: 4,
+                ),
+                BoxShadow(
+                  color: statusColor.withValues(alpha: 0.3),
+                  blurRadius: 36,
+                  spreadRadius: 9,
+                ),
+                BoxShadow(
+                  color: statusColor.withValues(alpha: 0.16),
+                  blurRadius: 52,
+                  spreadRadius: 13,
+                ),
+              ],
+            ),
+            child: Center(
+              child: Icon(
+                Icons.person_outline_rounded,
+                color: statusColor,
+                size: 30,
+                shadows: [
+                  Shadow(
+                    color: statusColor.withValues(alpha: 0.95),
+                    blurRadius: 5,
+                  ),
+                  Shadow(
+                    color: statusColor.withValues(alpha: 0.6),
+                    blurRadius: 12,
+                  ),
+                  Shadow(
+                    color: statusColor.withValues(alpha: 0.4),
+                    blurRadius: 22,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

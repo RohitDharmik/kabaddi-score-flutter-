@@ -13,7 +13,7 @@ class HomeView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Spacer(),
-            ZoRippleEffect(
+            ZoRippleBorder(
                 minCircleSize: 150,
                 animationDuration: Duration(seconds: 5),
                 borderRadius: BorderRadius.all(Radius.circular(100)),
@@ -45,7 +45,7 @@ class HomeView extends StatelessWidget {
                     DateTime today = DateTime.now();
 
                     // DateTime cutoffDate =
-                    //     DateFormat("dd/MM/yyyy").parse("25/07/2026");
+                    //     DateFormat("dd/MM/yyyy").parse("10/11/2026");
                     DateTime cutoffDate =
                         DateFormat("dd/MM/yyyy").parse("15/12/2027");
 

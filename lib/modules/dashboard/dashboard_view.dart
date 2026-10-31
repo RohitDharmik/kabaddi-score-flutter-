@@ -61,6 +61,16 @@ class _DashboardViewState extends State<DashboardView> {
     player.play(AssetSource('sounds/doordie2.mp3'));
   }
 
+  void _halftime(BuildContext context) {
+    final player = AudioPlayer();
+    player.play(AssetSource('sounds/halftime.mp3'));
+  }
+
+  void _superTakelSound(BuildContext context) {
+    final player = AudioPlayer();
+    player.play(AssetSource('sounds/supertakel.mp3'));
+  }
+
   void _playHalf(BuildContext context) async {
     setState(() {
       round = 2;
@@ -251,15 +261,15 @@ class _DashboardViewState extends State<DashboardView> {
                           ),
                         ],
                       ),
-                      padding: const EdgeInsets.all(5.0),
+                      padding: const EdgeInsets.all(2.0),
                       child: Text(
                         textHeightBehavior: const TextHeightBehavior(
                             applyHeightToLastDescent: false,
                             applyHeightToFirstAscent: false,
                             leadingDistribution: TextLeadingDistribution.even),
-                        configStore.feild,
+                        configStore.feild.toUpperCase(),
                         style: TextStyle(
-                          color: Color(0xFF00FFAA),
+                          color: Color.fromARGB(255, 170, 255, 0),
                           shadows: [
                             // Added text shadow for glow effect
                             BoxShadow(
@@ -267,9 +277,9 @@ class _DashboardViewState extends State<DashboardView> {
                               blurRadius: 15,
                             ),
                           ],
-                          fontSize: 45,
-                          fontWeight: FontWeight.w500,
-                          fontFamily: 'digital7',
+                          fontSize: 50,
+                          fontWeight: FontWeight.w800,
+                          // fontFamily: ' ',
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -510,29 +520,39 @@ class _DashboardViewState extends State<DashboardView> {
                           label: 'Do or Die',
                           onPressed: () => _playDoOrDieSound(context),
                         ),
-                        teamDots(
-                          teamName: configStore.teamA,
-                          dots: teamADots,
-                          onTap: (index) {
-                            setState(() {
-                              teamADots[index] = !teamADots[index];
-                            });
-                          },
+                        soundButton(
+                          icon: Icons.volume_up,
+                          label: 'Half Time',
+                          onPressed: () => _halftime(context),
                         ),
+                        // teamDots(
+                        //   teamName: configStore.teamA,
+                        //   dots: teamADots,
+                        //   onTap: (index) {
+                        //     setState(() {
+                        //       teamADots[index] = !teamADots[index];
+                        //     });
+                        //   },
+                        // ),
                       ]),
                   Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       spacing: 20.00,
                       children: [
-                        teamDots(
-                          teamName: configStore.teamB,
-                          dots: teamBDots,
-                          onTap: (index) {
-                            setState(() {
-                              teamBDots[index] = !teamBDots[index];
-                            });
-                          },
+                        // teamDots(
+                        //   teamName: configStore.teamB,
+                        //   dots: teamBDots,
+                        //   onTap: (index) {
+                        //     setState(() {
+                        //       teamBDots[index] = !teamBDots[index];
+                        //     });
+                        //   },
+                        // ),
+                        soundButton(
+                          icon: Icons.notifications_active,
+                          label: 'Buzzer1',
+                          onPressed: () => _superTakelSound(context),
                         ),
                         soundButton(
                           icon: Icons.notifications_active,
