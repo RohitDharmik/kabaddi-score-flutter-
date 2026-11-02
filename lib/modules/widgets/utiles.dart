@@ -160,7 +160,8 @@ Widget scoreButton(IconData icon, VoidCallback onPressed) {
   );
 }
 
-Widget playerStatusRow(List<bool> playerStatuses, Function(int) onPlayerTap) {
+Widget playerStatusRow(
+    List<bool> playerStatuses, Function(int) onPlayerTap) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.center,
     crossAxisAlignment: CrossAxisAlignment.center,
@@ -180,24 +181,19 @@ Widget playerStatusRow(List<bool> playerStatuses, Function(int) onPlayerTap) {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: statusColor.withValues(alpha: 0.95),
+                color: statusColor.withValues(alpha: 0.8),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: statusColor.withValues(alpha: 0.5),
-                  blurRadius: 20,
-                  spreadRadius: 4,
+                  color: statusColor.withValues(alpha: 0.25),
+                  blurRadius: 10,
+                  spreadRadius: 1,
                 ),
                 BoxShadow(
-                  color: statusColor.withValues(alpha: 0.3),
-                  blurRadius: 36,
-                  spreadRadius: 9,
-                ),
-                BoxShadow(
-                  color: statusColor.withValues(alpha: 0.16),
-                  blurRadius: 52,
-                  spreadRadius: 13,
+                  color: statusColor.withValues(alpha: 0.12),
+                  blurRadius: 18,
+                  spreadRadius: 3,
                 ),
               ],
             ),
@@ -208,16 +204,12 @@ Widget playerStatusRow(List<bool> playerStatuses, Function(int) onPlayerTap) {
                 size: 30,
                 shadows: [
                   Shadow(
-                    color: statusColor.withValues(alpha: 0.95),
-                    blurRadius: 5,
+                    color: statusColor.withValues(alpha: 0.5),
+                    blurRadius: 4,
                   ),
                   Shadow(
-                    color: statusColor.withValues(alpha: 0.6),
-                    blurRadius: 12,
-                  ),
-                  Shadow(
-                    color: statusColor.withValues(alpha: 0.4),
-                    blurRadius: 22,
+                    color: statusColor.withValues(alpha: 0.25),
+                    blurRadius: 8,
                   ),
                 ],
               ),
@@ -228,7 +220,6 @@ Widget playerStatusRow(List<bool> playerStatuses, Function(int) onPlayerTap) {
     }),
   );
 }
-
 Widget teamDots({
   required String teamName,
   required List<bool> dots,
