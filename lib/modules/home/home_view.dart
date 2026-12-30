@@ -30,7 +30,7 @@ class HomeView extends StatelessWidget {
                     DateTime today = DateTime.now();
 
                     DateTime cutoffDate =
-                        DateFormat("dd/MM/yyyy").parse("25/11/2026");
+                        DateFormat("dd/MM/yyyy").parse("25/10/2028");
                     // DateTime cutoffDate =
                     //     DateFormat("dd/MM/yyyy").parse("18/09/2025");
 
@@ -47,7 +47,7 @@ class HomeView extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  "please Contact the developer team",
+                                  "This version of the app has expired.",
                                   // "Date: 27/01/2026",
                                   style: TextStyle(
                                       fontWeight: FontWeight.bold,
