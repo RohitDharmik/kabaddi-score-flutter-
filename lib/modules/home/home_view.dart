@@ -11,6 +11,7 @@ class HomeView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            const Spacer(),
             const Icon(Icons.emoji_events, color: Colors.cyan, size: 80),
             const SizedBox(height: 20),
             const Text("BARIHA DIGITAL",
@@ -79,7 +80,38 @@ class HomeView extends StatelessWidget {
                   child: const Text("Start Match"),
                 )
               ],
-            )
+            ),
+             const Spacer(), // Push trademark section to the bottom
+
+            // Trademark Section
+            Column(
+              children: [
+                Image.asset(
+                  'assets/images/company_logo.jpeg', // Replace with actual logo path
+                  height: 80,
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  '© 2025 36-Central.All rights reserved.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.grey,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  'Developed by: 36-Central (7987262422)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.grey,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
           ],
         ),
       ),
